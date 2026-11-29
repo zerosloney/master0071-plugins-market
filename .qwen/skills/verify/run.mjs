@@ -6,7 +6,6 @@
 //   node .qwen/skills/verify/run.mjs --doctor           # read-only preflight
 //   node .qwen/skills/verify/run.mjs --list             # steps, in CI order
 //   node .qwen/skills/verify/run.mjs                    # every step
-//   node .qwen/skills/verify/run.mjs --only worktree    # steps matching text
 //   node .qwen/skills/verify/run.mjs --keep-going       # do not stop at first failure
 //
 // Exit code is non-zero when a step fails. The runner never kills processes and
@@ -92,16 +91,6 @@ function doctor() {
   const gitVersion = git(['--version']);
   add('git on PATH', gitVersion !== null, gitVersion || 'git --version failed', true);
 
-  const email = git(['config', '--get', 'user.email']);
-  const name = git(['config', '--get', 'user.name']);
-  const hasIdentity = Boolean(email && name);
-  add(
-    'git identity for worktree-ops commits',
-    hasIdentity,
-    hasIdentity ? `${name} <${email}>` : 'missing; the runner exports GIT_AUTHOR_*/GIT_COMMITTER_* for the test subprocesses',
-    false,
-  );
-
   const names = steps.map((step) => step.name);
   const sentinels = ['Version consistency (release.mjs --check)', 'Manifest / shim consistency (manifest-lint.mjs)'];
   const hasSuite = steps.some((step) => /\stests$/.test(step.name));
@@ -168,14 +157,6 @@ const stamp = new Date().toISOString().replace(/[-:.]/g, '').replace(/Z$/, 'Z');
 const evidence = path.join(ROOT, 'artifacts', 'verify', stamp);
 mkdirSync(evidence, { recursive: true });
 
-const env = { ...process.env };
-if (!git(['config', '--get', 'user.email']) || !git(['config', '--get', 'user.name'])) {
-  env.GIT_AUTHOR_NAME = env.GIT_AUTHOR_NAME || 'verify-runner';
-  env.GIT_AUTHOR_EMAIL = env.GIT_AUTHOR_EMAIL || 'verify-runner@example.invalid';
-  env.GIT_COMMITTER_NAME = env.GIT_COMMITTER_NAME || 'verify-runner';
-  env.GIT_COMMITTER_EMAIL = env.GIT_COMMITTER_EMAIL || 'verify-runner@example.invalid';
-}
-
 const results = [];
 const startedAt = new Date();
 let aborted = false;
@@ -185,9 +166,7 @@ for (const [index, step] of selected.entries()) {
     results.push({ name: step.name, status: 'skipped' });
     continue;
   }
-  // CI sets a global git identity on the runner. Replaying that here would rewrite
-  // the user's own ~/.gitconfig, so the step is reported and skipped; the env
-  // fallback below already covers the suites that need to commit.
+  // Avoid replaying any CI-only step that changes the user's global git config.
   if (step.commands.some((command) => /git\s+config\s+--global/.test(command))) {
     results.push({ name: step.name, status: 'skipped', reason: 'CI-only: writes the global git identity' });
     console.log(`– ${step.name} (skipped: CI-only, writes the global git identity)`);
@@ -216,7 +195,7 @@ for (const [index, step] of selected.entries()) {
       continue;
     }
     log.push(`$ ${command}`);
-    const res = spawnSync(command, { cwd, env, encoding: 'utf8', shell: true });
+    const res = spawnSync(command, { cwd, encoding: 'utf8', shell: true });
     log.push((res.stdout || '').trimEnd(), (res.stderr || '').trimEnd());
     if (res.status !== 0) {
       failure = `exit ${res.status === null ? 'spawn error' : res.status} from: ${command}`;

@@ -57,9 +57,7 @@ for (const plugin of plugins) {
   if (!manifest.author || !manifest.author.url) fail(`${manifestRel}: author 缺 url`);
 
   // 版本变更段必须存在且覆盖当前版本（2026-11-01 补）。SECURITY.md:48 对外承诺
-  // 「已知历史问题与修复记录在各插件 README 的版本变更段与提交历史」——此前只有
-  // worktree-ops 有这一节，另外四份 README 一个标题都没有，承诺 5 个里缺 4 个；
-  // 而 worktree-ops 那一节自己又落后一个版本（0.4.13 的修复零留痕）。
+  // 「已知历史问题与修复记录在各插件 README 的版本变更段与提交历史」。
   // 判据取实现（plugin.json 的 version），发版时 release.mjs 改了版本位、这里就会要求
   // README 同时出现该版本号——changelog 不再是「想起来才写」的可选项。
   {
@@ -430,62 +428,6 @@ if (preToolPlugins.length >= 2) {
   }
 }
 
-// ── 护栏措辞必须与实现同口径（2026-10-28 第二轮；第一轮就漏过一次）───────────────
-// worktree_remove 的丢弃护栏是**双标志**（`mcp/tools.mjs` 里 `discard = force && confirmDiscard`）。
-// 面向用户的描述只要提了 `force` 却没提 `confirmDiscard`，就是在广告一道比实现更弱的护栏：
-// 用户或 agent 照描述只传 force，必然撞二次确认，轻则流程卡死、重则误判成工具坏了。
-// 这类漂移改一处漏一处——第一轮修了 plugin.json / 垫片 / README 正文 / SKILL，却漏了带反引号的
-// 根 README 表格行（`（\`force=true\` 可越过）`），关键词 grep 也没抓到它。所以判据从**实现**取：
-// 源文件里的与关系一旦变（增删标志），本规则先自曝，不允许悄悄过期。
-const GUARDRAILS = [
-  {
-    plugin: 'worktree-ops',
-    source: 'plugins/worktree-ops/mcp/tools.mjs',
-    pairRe: /const\s+discard\s*=\s*(\w+)\s*&&\s*(\w+)/,
-    // 提到主标志、又确实在讲删除，就必须同时提到副标志
-    // 词边界判据即可覆盖 `force`（反引号）/ force / force=true 三种写法——反引号本身是非词字符，
-    // 不需要为它单列分支（第一版在这里写模板串转义直接把脚本编译打挂了，反而说明单判据更稳）
-    mentionsPrimary: (t, primary) => new RegExp(`\\b${primary}\\b`).test(t),
-  },
-];
-for (const g of GUARDRAILS) {
-  // 只校验本次检出里在场的插件（selftest 与局部检出不可能带齐全部插件；缺席时硬报错会让合法夹具判红）
-  if (!plugins.includes(g.plugin)) continue;
-  const src = fs.existsSync(path.join(ROOT, g.source)) ? fs.readFileSync(path.join(ROOT, g.source), 'utf8') : '';
-  const m = g.pairRe.exec(src);
-  if (!m) { fail(`${g.source}: 取不到「标志A && 标志B」的与关系——护栏措辞规则失去依据，请同步更新 manifest-lint 里的 GUARDRAILS`); continue; }
-  const [, primary, secondary] = m;
-  const texts = [];
-  // ① 根 README 的插件表格行
-  const rootReadme = path.join(ROOT, 'README.md');
-  if (fs.existsSync(rootReadme)) {
-    for (const line of fs.readFileSync(rootReadme, 'utf8').split(/\r?\n/)) {
-      if (line.startsWith('|') && line.includes(`[${g.plugin}](`)) texts.push(['README.md 插件表行', line]);
-    }
-  }
-  // ② 各市场目录的条目描述（含 i18n 分支）
-  for (const cat of ['marketplace.json', '.omp-plugin/marketplace.json', '.agents/plugins/marketplace.json']) {
-    if (!fs.existsSync(path.join(ROOT, cat))) continue;
-    for (const e of (read(cat).plugins || []).filter((x) => x && x.name === g.plugin)) {
-      texts.push([`${cat} · ${e.displayName || e.name}`, String(e.description || '')]);
-      for (const [loc, v] of Object.entries(e.description_i18n || {})) texts.push([`${cat} · ${loc}`, String(v || '')]);
-    }
-  }
-  // ③ 插件自身清单（根 + 三垫片）
-  for (const rel of [`plugins/${g.plugin}/plugin.json`, ...SHIMS.map((s) => `plugins/${g.plugin}/${s}/plugin.json`)]) {
-    if (fs.existsSync(path.join(ROOT, rel))) texts.push([rel, String(read(rel).description || '')]);
-  }
-  const seen = new Set();
-  for (const [where, text] of texts) {
-    if (!text || seen.has(where + text)) continue;
-    seen.add(where + text);
-    if (g.mentionsPrimary(text, primary) && !new RegExp(secondary).test(text)) {
-      fail(`${where}: 描述了 ${primary} 却没提 ${secondary}——实现是「${primary} && ${secondary}」双标志`
-        + `（${g.source}），单提 ${primary} 会让调用方只传一个标志然后撞二次确认`);
-    }
-  }
-}
-
 // ── 数字承诺与实现对账（2026-10-28 第三轮）─────────────────────────────────────
 // 「65 个 skill」「10 个 MCP 工具」「15 个场景」这类计数写在市场页与各插件 README 上，是用户
 // 选择装不装的依据。它们**每次增删组件都会漂**，而且漂了不会有任何报错——只有人（或 agent）照着
@@ -605,8 +547,7 @@ for (const plugin of plugins) {
         if (claimed === m[key]) continue;
         // 不做「文本得提到插件名」这类二次守卫：上面每一路文本都**已经**按插件归属筛过
         // （本插件目录内的文件 / 市场目录里 name===plugin 的条目 / README 里 [plugin](…) 那行）。
-        // 加这层守卫反而把最该查的对外文案放过——实测 marketplace.json 的 worktree 条目写的是
-        // 「Git worktree 操作台」不含 worktree-ops，改错数字也不报（第一轮就是这样漏的）。
+        // 加这层守卫反而会放过未点名插件的对外文案；数字检查应继续按插件归属筛选文本。
         fail(`${where}: 声称 ${claimed} 个${label}，实现是 ${m[key]} 个——增删组件时忘了同步对外文案`);
       }
     }

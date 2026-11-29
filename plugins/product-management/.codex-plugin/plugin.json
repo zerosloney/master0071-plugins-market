@@ -1,0 +1,45 @@
+{
+  "name": "product-management",
+  "version": "1.0.0",
+  "description": "面向产品经理的 8 个结构化工作流技能：PRD 生成、产品脑暴、产品指标复盘、竞品分析、路线图更新、需求优先级排序、用户反馈分析、用户故事拆解。可选接入 Notion、Linear、Figma MCP。",
+  "author": {
+    "name": "master0071",
+    "url": "https://github.com/zerosloney/master0071-plugins-market"
+  },
+  "homepage": "https://github.com/zerosloney/master0071-plugins-market",
+  "repository": "https://github.com/zerosloney/master0071-plugins-market",
+  "license": "MIT",
+  "keywords": [
+    "product-management",
+    "product-manager",
+    "prd",
+    "brainstorm",
+    "metrics",
+    "competitive-analysis",
+    "roadmap",
+    "prioritization",
+    "user-feedback",
+    "user-stories",
+    "notion",
+    "linear",
+    "figma"
+  ],
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Product Management",
+    "shortDescription": "面向产品经理的 8 个结构化工作流：PRD、脑暴、指标复盘、竞品分析、路线图、优先级、反馈分析、用户故事",
+    "longDescription": "八个 skill：prd-generation（按产品类型生成结构化 PRD、验收标准与埋点方案）、product-brainstorm（SCAMPER / 5 Why 等框架发散创意并快速筛选）、product-metrics-review（指标健康度、趋势、归因与行动建议）、competitive-analysis（功能对比矩阵、SWOT、五力与差异化策略）、roadmap-update（迭代状态汇总、里程碑评估与下一步规划）、requirement-prioritization（RICE / ICE / MoSCoW / Kano 排序与 Sprint 规划）、user-feedback-analysis（反馈分类、情感分析、痛点排序与洞察报告）、user-story-breakdown（Epic 拆解为 INVEST 合规的 User Story 与 AC）。纯 skills 包，不捆绑 MCP 服务器；Notion / Linear / Figma 为可选连接器，由用户自行配置。Codex 通过 skills 使用。",
+    "developerName": "master0071",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/zerosloney/master0071-plugins-market",
+    "defaultPrompt": [
+      "为一个新功能写一份结构化 PRD",
+      "把这批用户反馈整理成痛点排序与洞察报告"
+    ]
+  }
+}

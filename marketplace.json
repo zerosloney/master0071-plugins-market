@@ -15,19 +15,6 @@
       }
     },
     {
-      "name": "worktree-ops",
-      "source": "./plugins/worktree-ops",
-      "version": "0.4.17",
-      "description": "Git worktree 操作台：在可配置目录里创建（新分支或检出既有分支）/ 列出 / 审计 / 合并回主干与安全清理 worktree，10 个 MCP 工具（create / list / status / audit / remove / lock / unlock / merge_back / config / handoff）+ worktree-manager skill；根目录、分支前缀、基线策略与闲置阈值按环境变量 > 单仓库覆盖 > 全局配置的优先级解析；删除默认拒绝脏工作树与未合并提交——force=true 单独无效，须与 confirmDiscard=true 同时为真才丢弃（两者缺一即拒），锁定中与受管目录外的 worktree 一律拒绝删除且 force 不放开。",
-      "displayName": "Worktree Ops",
-      "displayName_i18n": {
-        "zh-CN": "Worktree 操作台"
-      },
-      "description_i18n": {
-        "zh-CN": "Git worktree 操作台：在可配置目录里创建（新分支或检出既有分支）/ 列出 / 审计 / 合并回主干与安全清理 worktree，10 个 MCP 工具 + worktree-manager skill；根目录须先配置（未配置时拒绝创建）；删除默认拒绝脏工作树与未合并提交——force=true 单独无效，须与 confirmDiscard=true 同时为真才丢弃（两者缺一即拒），锁定中与受管目录外的 worktree 一律拒绝删除且 force 不放开。"
-      }
-    },
-    {
       "name": "agent-pipelines",
       "source": "./plugins/agent-pipelines",
       "version": "0.1.29",
@@ -90,6 +77,19 @@
       },
       "description_i18n": {
         "zh-CN": "技术债六步重构工作流技能包：code-analyzer 多语言 AST 量化摸底（9 语言函数级复杂度/依赖/循环依赖/DDD 启发式结构报告 + 模型人工研判）→ agent-git-oracle Git 历史侦债（变更热点×复杂度交叉定位债区）→ uncle-bob SOLID 整洁评审（P0-P2 findings）→ code-refactoring 安全重构手法（先测后重、小步原子、行为不变判据）→ system-architect 目标架构对齐（模块化判据 + ADR + ARCHITECTURE.md）→ simplify 行为不变减法收尾（删死代码/缩嵌套/收窄公共面），refactoring-workflow 作路由编排与出圈保护。量化脚本零安装即用（Node ≥ 18，AST 引擎 vendored tree-sitter 随插件分发，来源与许可见插件 NOTICE.md），单文件小任务走轻道；skill 与脚本全原创。"
+      }
+    },
+    {
+      "name": "product-management",
+      "source": "./plugins/product-management",
+      "version": "1.0.0",
+      "description": "面向产品经理的 8 个结构化工作流技能：PRD 生成、产品脑暴、产品指标复盘、竞品分析、路线图更新、需求优先级排序、用户反馈分析、用户故事拆解。可选接入 Notion、Linear、Figma MCP。",
+      "displayName": "Product Management",
+      "displayName_i18n": {
+        "zh-CN": "产品管理"
+      },
+      "description_i18n": {
+        "zh-CN": "面向产品经理的 8 个结构化工作流技能：PRD 生成、产品脑暴、产品指标复盘、竞品分析、路线图更新、需求优先级排序、用户反馈分析、用户故事拆解。可选接入 Notion、Linear、Figma MCP。"
       }
     }
   ]

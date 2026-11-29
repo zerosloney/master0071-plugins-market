@@ -7,7 +7,6 @@
 | 插件 | 版本线 | 支持 |
 | --- | --- | --- |
 | systemone-decision | 0.5.x | ✅ |
-| worktree-ops | 0.4.x | ✅ |
 | agent-pipelines | 0.1.x | ✅ |
 | pstack | 0.1.x | ✅ |
 | ai-native-delivery | 0.1.x | ✅ |
@@ -40,7 +39,7 @@
 本仓库是 **Agent Plugins 市场仓**，装进宿主（Claude Code / Codex / ZCode / Oh My Pi 等）后，
 插件会在你的机器上执行 hook 脚本、MCP 服务与命令。因此这里特别关注三类面：
 
-1. **数据丢失 / 不可逆操作**——如 worktree-ops 删除工作树、ai-native 台账写入、agent-pipelines
+1. **数据丢失 / 不可逆操作**——如工作树删除、ai-native 台账写入、agent-pipelines
    门禁判定。护栏必须在服务端成立，不能只靠提示词。
 2. **凭据外发**——systemone 的 Bearer Key 走什么端点、错误文案回显什么内容。
 3. **闸门绕过**——deny 地板被引号变体绕过、原型链越权、Host 头伪造等「看起来有闸、实际没有」的问题。

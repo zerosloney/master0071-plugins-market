@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "product-management",
+  "version": "1.0.0",
+  "description": "面向产品经理的 8 个结构化工作流技能：PRD 生成、产品脑暴、产品指标复盘、竞品分析、路线图更新、需求优先级排序、用户反馈分析、用户故事拆解。可选接入 Notion、Linear、Figma MCP。",
+  "author": {
+    "name": "master0071",
+    "url": "https://github.com/zerosloney/master0071-plugins-market"
+  },
+  "homepage": "https://github.com/zerosloney/master0071-plugins-market",
+  "repository": "https://github.com/zerosloney/master0071-plugins-market",
+  "license": "MIT",
+  "keywords": [
+    "product-management",
+    "product-manager",
+    "prd",
+    "brainstorm",
+    "metrics",
+    "competitive-analysis",
+    "roadmap",
+    "prioritization",
+    "user-feedback",
+    "user-stories",
+    "notion",
+    "linear",
+    "figma"
+  ]
+}

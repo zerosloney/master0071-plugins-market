@@ -242,7 +242,7 @@ v1 的 roles.json/gates.json 改名方案废弃。理由：源项目 80+ 脚本�
 
 ## 5. 目录规范：插件资产 vs 项目侧产物（P1-5）
 
-插件格式没有"安装时执行脚本"的生命周期，本仓 4 个插件也无安装即写项目目录的先例（worktree-ops 是运行时按需创建）。因此两边界分立：
+插件格式没有"安装时执行脚本"的生命周期，本仓插件也无安装即写项目目录的先例。因此两边界分立：
 
 ### 5.1 插件资产（仓库内，随市场分发）
 
@@ -314,7 +314,7 @@ workflow/           # 交付台账（人类可读）
 
 ### 6.2 版本接线
 
-含 MCP server，版本同步处数 **8 处**（对齐 worktree-ops：2 市场 + 4 清单 + `mcp/protocol.mjs` 的 SERVER_INFO.version + 根 README 版本表）。`scripts/release.mjs` 的 `PLUGINS` 注册表新增条目；发布前 `node scripts/release.mjs --check` 必须通过。
+含 MCP server，版本同步处数 **8 处**（2 市场 + 4 清单 + `mcp/protocol.mjs` 的 SERVER_INFO.version + 根 README 版本表）。`scripts/release.mjs` 的 `PLUGINS` 注册表新增条目；发布前 `node scripts/release.mjs --check` 必须通过。
 
 ### 6.3 测试同迁原则
 

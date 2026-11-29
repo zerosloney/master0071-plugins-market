@@ -41,11 +41,6 @@ jobs:
       - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
         with:
           node-version: ${{ matrix.node }}
-      # worktree-ops 的冒烟测试会真实创建 git 提交，runner 需要可用身份
-      - name: Configure git identity
-        run: |
-          git config --global user.email "ci@example.invalid"
-          git config --global user.name "CI"
       - name: Version consistency (release.mjs --check)
         run: node scripts/release.mjs --check
       - name: Manifest / shim consistency (manifest-lint.mjs)
@@ -59,18 +54,6 @@ jobs:
           node plugins/systemone-decision/test/smoke.mjs
           node plugins/systemone-decision/test/hook.smoke.mjs
           node plugins/systemone-decision/test/contract.smoke.mjs
-      - name: worktree-ops tests
-        run: |
-          node plugins/worktree-ops/test/smoke.mjs
-          node plugins/worktree-ops/test/lock.mjs
-          node plugins/worktree-ops/test/bucket.mjs
-          node plugins/worktree-ops/test/exclude.mjs
-          node plugins/worktree-ops/test/paths.mjs
-          node plugins/worktree-ops/test/inside.mjs
-          node plugins/worktree-ops/test/merge-main.mjs
-          node plugins/worktree-ops/test/timeout.mjs
-          node plugins/worktree-ops/test/config.mjs
-          node plugins/worktree-ops/test/protocol.mjs
       - name: agent-pipelines tests
         run: |
           node plugins/agent-pipelines/test/contract.mjs

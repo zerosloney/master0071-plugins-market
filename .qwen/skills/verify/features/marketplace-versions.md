@@ -4,9 +4,9 @@ A host reads `marketplace.json`, matches the entry version, and installs the plu
 
 ## Sub-features
 
-- Five entries in `marketplace.json` (Agent Plugins standard) and five in `.omp-plugin/marketplace.json` (Oh My Pi shim).
+- Seven entries in `marketplace.json` (Agent Plugins standard) and seven in `.omp-plugin/marketplace.json` (Oh My Pi shim).
 - Four manifests per plugin: `plugins/<name>/plugin.json` (authoritative) plus `.zcode-plugin/`, `.codex-plugin/`, `.omp-plugin/` shims.
-- Server identity constants for the two MCP plugins: `mcp/server.mjs` `SERVER_INFO` (systemone-decision) and `mcp/protocol.mjs` `SERVER_INFO` (worktree-ops).
+- Server identity constant for `systemone-decision`: `mcp/server.mjs` `SERVER_INFO`.
 - The plugin table in the root `README.md`.
 - `release.mjs` itself, which owns the write path: `node scripts/release.mjs <plugin> <version>`.
 
