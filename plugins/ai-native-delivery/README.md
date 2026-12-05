@@ -326,6 +326,7 @@ node <插件根>/scripts/doctor.mjs --root <仓库根>   # 显式指定项目
 - **secrets-lite 短名误拒（windows 三档）**：扫描根与 `git rev-parse --show-toplevel` 按字符串比较，GitHub runner 的 TEMP 是 8.3 短名（`C:\Users\RUNNER~1\...`）而 git 返回长名（`C:\Users\runneradmin\...`），恒判「不是 git 顶层」拒跑。两边改经 `fs.realpathSync.native` 归一（与 `mcp/core.mjs` canonicalPath 同口径，消除短名/符号链接差异，取不到真实路径退回 resolve），报错文案不变；`check-secrets.test` 补 ⑩ 别名回归锁（Windows 8.3 短名 / POSIX 符号链接，别名不可得时显式跳过）。
 - **board-server watchdead 迟到补发（ubuntu/node18）**：`fs.watch` 不支持 recursive 的平台（Linux + Node 18）上，watchdead 只在启动时向空客户端集广播过一次，此后连上 `/api/events` 的客户端既收不到 changed 也收不到 watchdead，页面既不刷新也退不了化——改为连接建立时若监听已不可用立即向该客户端补发 watchdead；测试 ⑨ 平台感知（支持递归断言 changed，不支持断言 watchdead）。
 - **loop-runner 断言平台口径（ubuntu/node18/20）**：「runner 缺席」断言写死 `RUNNER_NOT_FOUND`，POSIX 直 spawn 报 `ENOENT`（同 kind）——断言改平台感知，口径同 `model-call.test` ⑤。
+- **测试面两处（windows/node22 与 ubuntu/node22）**：verify 场景 22 溢出夹具改为等 write 回调（缓冲刷完）再置退出码——POSIX 管道下「写完即 exit」丢掉未刷完的异步残余，verify 实收不足 32MB 溢出线而恒走普通门红（Windows 管道写是阻塞语义所以本地恒过）；mcp-tools 的 dream_verify 报告目录判定改 realpath 归一比较——夹具根来自 `os.tmpdir()`（runner 上是 8.3 短名 `RUNNER~1`）而 `requireRoot` → `resolveProjectRoot` 取 git 顶层（长名 `runneradmin`），同一目录两种拼写按字符串比恒不等。
 
 **0.4.1**
 

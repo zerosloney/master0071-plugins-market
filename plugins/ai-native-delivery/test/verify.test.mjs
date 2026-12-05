@@ -1062,7 +1062,10 @@ check('场景 5b：scope 增量绿行 → 关单凭证（verify-diet ②；面�
 {
   const root = mkfix();
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'verify-cmd-')), 'flood.mjs');
-  fs.writeFileSync(f, 'process.stdout.write("x".repeat(33 * 1024 * 1024));process.exit(1);', 'utf8');
+  // 夹具必须等 write 回调（缓冲刷完）再置退出码：POSIX 管道下「写完即 exit」会丢掉未刷完的
+  // 异步残余（>64KB 首缓冲之外全进队列），verify 实收不足 32MB 溢出线 → 走普通门红而非溢出判红
+  //（2026-12-05 CI ubuntu/node22 暴露；Windows 管道写是阻塞语义所以本地恒过）。
+  fs.writeFileSync(f, 'process.stdout.write("x".repeat(33 * 1024 * 1024), () => { process.exitCode = 1; });', 'utf8');
   const r = spawnSync(process.execPath, [VERIFY, '--test-cmd', `node ${f}`], {
     encoding: 'utf8', maxBuffer: 96 * 1024 * 1024, env: { ...process.env, CHECK_LOOP_ROOT: root },
   });
