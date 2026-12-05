@@ -12,6 +12,7 @@
 | 内容同步 | [cursor/plugins/pstack](https://github.com/cursor/plugins/tree/main/pstack) @ `d4575673`（v0.15.28，2026-10-19）——相对 fork 基线 v0.15.25 的全部 skill 级 delta 已按本移植既有适配风格合入（见下） |
 | 内容同步（0.1.21） | 同上 @ `c742dd6`（v0.15.36，2026-10-27）——v0.15.28→v0.15.36 的 skill 级 delta 已合入，范围取舍见「本移植所做的修改」第 9 条 |
 | 内容同步（0.1.28） | 同上 @ `9e278fe`（v0.15.48，2026-11-24）——v0.15.36→v0.15.48 的 skill 级 delta 已合入，范围取舍见「本移植所做的修改」第 13 条 |
+| 内容同步（0.1.29） | 同上 @ `aa9d1fe`（v0.15.51，2026-12-04）——v0.15.48→v0.15.51 的 skill 级 delta 已合入，范围取舍见「本移植所做的修改」第 14 条 |
 | 移植版权 | © 2026 Michael Denyer（port），MIT |
 | 本仓库改写层 | © 2026 master0071（本仓库对打包层、hook 的 node 重写、清单垫片与文档的改写与新增），MIT |
 | 原始作品 | [cursor/plugins/pstack](https://github.com/cursor/plugins/tree/main/pstack)，© 2026 Lauren Tan (poteto)，MIT |
@@ -42,5 +43,7 @@
 12. 0.1.25 子智能体列表回归上游（撤销第 10 条与第 8 条中的 effort 参考）：上游 `agents/` 只有 4 个基础子智能体，0.1.22 为 ZCode 补的 `poteto-agent-strong`、4 个 `panelist-*` 与 `{effort,poteto-agent}-{low,high,max}` 六个力度变体在宿主面板里形成成排的低/中/高变体，收益不足。本轮删除这 11 个已注册 agent 与 `extras/effort-agents/` 的 10 个五档参考；`models.json` 删除 `zcode` 块；ZCode 上模型与力度跟随会话（其 `Agent` 调用没有 per-call 参数），`@level` 后缀只记录、不改变派发，多模型面板退化为同一会话模型的独立多跑。`agents/` 恢复为与上游一致的 4 个；`test/role-table-parity.mjs` 保留逐文件 frontmatter 档位校验（thermo 双审计仍钉 GLM-5.3@max），删除 zcode 映射对账；`test/qwen-extension-parity.mjs` 的 ZCode-only 名单随之清空；`manifest-lint` 去掉 extras 力度参考的计数面。
 
 13. 0.1.28 同步上游 v0.15.36→v0.15.48（`c742dd6`→`9e278fe`）：① 合入新 skill `reframe`（上游 #1324/#1326）；② 按 #1236/#1249 把 `why` / `how` / `reflect` / `architect` 重写为单文件版并删除各自 `references/`（why 14 / reflect 5 / architect 4 / how 3 条路径随上游移除）；③ `orchestrate` 的 agentic 化（上游 #1043）落地为删除 `playbooks/orchestrate.md` 与 `scripts/check-plan.mjs`——长周期项目改为在收到 `/poteto-mode` 的会话内直接做长自主运行，规则见新增的 `skills/poteto-mode/worker.md`；`poteto-mode` 的 Orchestrate 词条与 hook 白名单、测试、各平台映射中的相关引用同步清理；④ 模型路由口径对齐：`models.json` 与 `setup-pstack` 的角色表收敛为上游 9 个角色，面板三席（`fable`, `opus`, `sonnet`；第三席在有多厂商模型的宿主上替换为异厂商档），`poteto-mode` 的 Subagents / Models 段同步；⑤ `statechart` 维持不纳入并补书面理由（见第 7 条）。另注：当前上游 `agents/` 仅 `comment-sicko` 与 `poteto-agent` 两个，本目录另 2 个 `thermo-nuclear-*` 来自 thermos 组件；第 12 条「与上游一致的 4 个」按 0.1.25 当时口径理解。
+
+14. 0.1.29 同步上游 v0.15.48→v0.15.51（`9e278fe`→`aa9d1fe`）：① 合入新 skill `no-prose`（上游 #1422；frontmatter 按第 6 条①剥除 `disable-model-invocation`，与 `reframe` 同例）；② `poteto-help` 索引表与 close calls 各加一行，`references/recipes.md` 加 `/reframe` 与 `/no-prose` 两条配方（同上 #1422）；③ `poteto-mode` 的 Eval playbook 按上游改写（预注册 / 对照组 / 否定控制任务 / `k >= 2` 试验 / intention-to-treat），并保留本地版既有的两处适配——不写死调度型 agent 的模型名，transcript 路径沿用第 6 条②的宿主中立表述；④ 上游 #1366（v0.15.49，Lean 4 证明编译）与 #1389（v0.15.50，文案收紧）全部落在 `statechart`，连同其在 README / `poteto-help` 的表行改动一并随第 7 条维持不纳入；`docs/guide` 的两处文案随第 7 条的指南剔除决定不适用。
 
 本移植只增加打包层（清单、注册项、说明文档），未新增上游以外的功能代码。
