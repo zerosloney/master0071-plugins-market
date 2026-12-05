@@ -50,7 +50,10 @@ function main() {
     if (budget.overflow) console.log(`budget overflow: ${budget.count} > ${budget.limit}`);
     for (const error of errors) console.log(`- ${error}`);
   }
-  process.exit(ok ? 0 : 1);
+  // 2026-12-05 CI ubuntu/node22 回归锁暴露：深链 --json 输出 ~170KB 超过 POSIX 管道缓冲（64KB），
+  // console.log 后同步 process.exit 会丢掉未刷完的异步残余（libuv 对管道只尽力同步写一段），
+  // 消费方拿到被截断的 JSON。改用 exitCode 走自然退出，事件循环把 stdout 刷完再退，退出码语义不变。
+  process.exitCode = ok ? 0 : 1;
 }
 
 main();

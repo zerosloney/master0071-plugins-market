@@ -177,12 +177,15 @@ check("state-core：缺 completion_promise 的报错带修复提示（补 \"comp
 // 不让 2 万任务的预算溢出干扰断言），绝不崩栈。
 result = run("graph.mjs", ["--pipeline", "ralph", "--file", graphStateFile("deep-chain.json", { tasks: deepTasks, max_iterations: 30000 }), "--json"]);
 let deepCli = null;
+let deepCliParseErr = "";
 try {
   deepCli = JSON.parse(result.stdout);
-} catch {}
+} catch (err) {
+  deepCliParseErr = `${err.constructor.name}: ${err.message}`;
+}
 check("graph：2 万节点深链 CLI 正常输出（exit 0、order 全量，不再崩栈成 FAIL 码 1）",
   result.status === 0 && deepCli !== null && deepCli.ok === true && Array.isArray(deepCli.order) && deepCli.order.length === DEEP,
-  `${result.status} ${result.stderr.slice(0, 160)}`);
+  `${result.status} stdout=${result.stdout.length}B parse=[${deepCliParseErr}] order=${deepCli?.order?.length ?? "-"} ${result.stderr.slice(0, 160)}`);
 
 console.log("\n== render.mjs：--out 显式碰撞拒绝 ==");
 const renderDir = path.join(sandbox, "render");
