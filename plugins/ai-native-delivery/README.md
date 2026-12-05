@@ -319,6 +319,10 @@ node <插件根>/scripts/doctor.mjs --root <仓库根>   # 显式指定项目
 
 ## 版本变更
 
+**0.4.1**
+
+修复 `test/acceptance.mjs` §10.9② 的日历依赖：夹具数据月写死为 2026-03..09，而 `policy_status` 的新鲜度守卫按墙钟判「锚月距今超过 2 个日历月即遥测停摆、不产候选」，该断言自 2026-12-01 起恒红。夹具月份改为相对当前月（UTC）生成，断言不变。
+
 **0.3.18**
 
 底座 2.6.1→2.8.0 同步——stage-gates commitmentFingerprint 归一补 + ⑤' 表格证据列置空（fb9d026/issues #67 判据级移植，插件扩展豁免谓词=证据∪状态）；confirm-doc.test 补 S74 八态用例（141/0 全绿）；independent-reviewer 增「实现者模型族」必填输入与跨模型三阶判定（#28）；PR 面板评审收敛改进（#29，advisory 契约文本，pr-review.mjs 零改动）——pr-finder 同类合并/增量去重、pr-verifier 增量复核、pr-adjudicator 台账口径、pr-review.md 步骤 4 收敛控制。

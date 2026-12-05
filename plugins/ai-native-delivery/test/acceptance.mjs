@@ -332,15 +332,25 @@ console.log(`acceptance — 设计文档 §10 验收黑盒（${TODAY}）\n`);
     const d = mkRepo('retire');
     try {
       initEngine(d);
-      // 7 个有数据月（2026-03..09）：alpha 只在首月命中（尾部窗口 04..09 全零 → 退役候选）；
-      // beta 近两月命中（在役）；gamma 各月垫场（保证每月都有运行记录）
+      // 7 个有数据月（当前月往前的 7 个日历月，旧→新）：alpha 只在首月命中（其后 6 个月全零 → 退役候选）；
+      // beta 近两月命中（在役）；gamma 各月垫场（保证每月都有运行记录）。
+      // 月份相对当前月生成：policy_status 没有 now 注入点、按墙钟走，而 retireCandidates 的新鲜度守卫
+      //（锚月距今超过 2 个日历月 = 遥测停摆、不产候选）会让写死的月份随日历翻页恒红（2026-12-01 实发）；
+      // 月基准与 agg-judgments.nowYmOf 同为 UTC。
+      const ymAgo = (n) => {
+        const t = new Date();
+        t.setUTCDate(1);
+        t.setUTCMonth(t.getUTCMonth() - n);
+        return t.toISOString().slice(0, 7);
+      };
       const row = (ym, rule) => JSON.stringify({
         ts: `${ym}-01T00:00:00.000Z`, mode: 'hard', rev: null, blockers: 0, warnings: 1,
         rules: [{ rule, level: 'WARN', count: 1 }],
       });
-      const lines = [row('2026-03', 'alpha')];
-      for (const ym of ['2026-04', '2026-05', '2026-06', '2026-07']) lines.push(row(ym, 'gamma'));
-      lines.push(row('2026-08', 'beta'), row('2026-09', 'beta'));
+      const months = [6, 5, 4, 3, 2, 1, 0].map(ymAgo);
+      const lines = [row(months[0], 'alpha')];
+      for (const ym of months.slice(1, 5)) lines.push(row(ym, 'gamma'));
+      lines.push(row(months[5], 'beta'), row(months[6], 'beta'));
       fs.writeFileSync(path.join(d, '.agents', 'judgments.jsonl'), lines.join('\n') + '\n', 'utf8');
       const ps = jsonOf(mcpCall(d, 1, 'policy_status', {}));
       const retire = ps && ps.retire;
