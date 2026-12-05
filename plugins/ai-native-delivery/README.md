@@ -319,6 +319,14 @@ node <插件根>/scripts/doctor.mjs --root <仓库根>   # 显式指定项目
 
 ## 版本变更
 
+**0.4.2**
+
+修复三处 CI 新暴露问题（`ci.yml` 按内核依赖拆步后，此前从未在 CI 执行到的测试面）：
+
+- **secrets-lite 短名误拒（windows 三档）**：扫描根与 `git rev-parse --show-toplevel` 按字符串比较，GitHub runner 的 TEMP 是 8.3 短名（`C:\Users\RUNNER~1\...`）而 git 返回长名（`C:\Users\runneradmin\...`），恒判「不是 git 顶层」拒跑。两边改经 `fs.realpathSync.native` 归一（与 `mcp/core.mjs` canonicalPath 同口径，消除短名/符号链接差异，取不到真实路径退回 resolve），报错文案不变；`check-secrets.test` 补 ⑩ 别名回归锁（Windows 8.3 短名 / POSIX 符号链接，别名不可得时显式跳过）。
+- **board-server watchdead 迟到补发（ubuntu/node18）**：`fs.watch` 不支持 recursive 的平台（Linux + Node 18）上，watchdead 只在启动时向空客户端集广播过一次，此后连上 `/api/events` 的客户端既收不到 changed 也收不到 watchdead，页面既不刷新也退不了化——改为连接建立时若监听已不可用立即向该客户端补发 watchdead；测试 ⑨ 平台感知（支持递归断言 changed，不支持断言 watchdead）。
+- **loop-runner 断言平台口径（ubuntu/node18/20）**：「runner 缺席」断言写死 `RUNNER_NOT_FOUND`，POSIX 直 spawn 报 `ENOENT`（同 kind）——断言改平台感知，口径同 `model-call.test` ⑤。
+
 **0.4.1**
 
 修复 `test/acceptance.mjs` §10.9② 的日历依赖：夹具数据月写死为 2026-03..09，而 `policy_status` 的新鲜度守卫按墙钟判「锚月距今超过 2 个日历月即遥测停摆、不产候选」，该断言自 2026-12-01 起恒红。夹具月份改为相对当前月（UTC）生成，断言不变。

@@ -198,14 +198,16 @@ const snap = (root, base = root, out = []) => {
   badCase('非 JSON', 'badjson', {}, '诊断输出');
   badCase('超时', 'hang', { timeoutMs: 600 }, 'timeout');
   badCase('agent is_error', 'iserror', {}, 'is_error');
-  // 附加态：runner 缺席（spawn RUNNER_NOT_FOUND——claude 不在场最常见的真实失败）
+  // 附加态：runner 缺席（claude 不在场最常见的真实失败）。win32 经 where.exe 真探测 → RUNNER_NOT_FOUND；
+  // POSIX 直 spawn → ENOENT（同 kind，口径见 model-call.mjs 头注与 model-call.test ⑤，2026-12-05 CI ubuntu 补锁）
+  const absentCode = process.platform === 'win32' ? 'RUNNER_NOT_FOUND' : 'ENOENT';
   const T4 = mkfix();
   writeBands(T4, { log: { desc: '' }, diagnose: { readonlyTools: ['Read'], autoRunner: { enabled: true, maxPerDay: 3 } }, propose: { route: ['pull_request'] } },
     { 'auto-diagnose-band': RULES2['auto-diagnose-band'] });
   writeVerif(T4);
   const r4 = runLoopRunner(T4, { runner: 'no-such-runner-xyz-9x7' });
   const rows4 = ledgerRows(T4);
-  check('B runner 缺席 → exit 1 + 台账 failed（RUNNER_NOT_FOUND）', r4.code === 1 && rows4.length === 1 && rows4[0].agentOk === false && String(rows4[0].error).includes('RUNNER_NOT_FOUND') && intentsOf(T4).length === 0, JSON.stringify(rows4));
+  check('B runner 缺席 → exit 1 + 台账 failed（RUNNER_NOT_FOUND／POSIX ENOENT）', r4.code === 1 && rows4.length === 1 && rows4[0].agentOk === false && String(rows4[0].error).includes(absentCode) && intentsOf(T4).length === 0, JSON.stringify(rows4));
   rmdir(T4);
 }
 

@@ -101,6 +101,7 @@ const broadcast = (event, data) => {
 
 // 监听 workflow/ 变更 → 推 changed（SSE 断则客户端自己退化为 5s 轮询，页面已内置）
 let watchTimer = null;
+let watcherDead = false; // 递归监听不可用（平台/文件系统限制）→ 迟到的 SSE 客户端也要得知退化为轮询
 function startWatcher() {
   const wf = path.join(ROOT, 'workflow');
   try {
@@ -112,6 +113,7 @@ function startWatcher() {
     watcher.on('error', () => broadcast('watchdead', { ts: new Date().toISOString() }));
   } catch {
     // 递归监听不可用（部分平台/文件系统）→ 告知客户端退化为轮询
+    watcherDead = true;
     broadcast('watchdead', { ts: new Date().toISOString() });
   }
 }
@@ -130,6 +132,8 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
       res.write('retry: 3000\n\n');
       sseClients.add(res);
+      // 递归监听不可用的平台上，迟到的客户端也要被告知退化为轮询（启动时那次 broadcast 发给了空气）
+      if (watcherDead) res.write(`event: watchdead\ndata: ${JSON.stringify({ ts: new Date().toISOString() })}\n\n`);
       req.on('close', () => sseClients.delete(res));
       return;
     }

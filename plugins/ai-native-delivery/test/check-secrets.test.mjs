@@ -4,7 +4,7 @@
 // 断言：①--staged → protect 参数映射；②detect → detect+基线参数映射；③基线缺失 exit 2；④gitleaks
 //      非 0 透传；⑤缺二进制自动接续 lite（执法者=lite，不再 loud-skip）；⑥stub exit 2 透传（不止 0/1 两态）；
 //      ⑦SECRETS_SCAN_LITE=1/--lite 强制（gitleaks 探测整体跳过）；⑧REQUIRE_GITLEAKS=1 缺二进制 exit 2；
-//      ⑨缺二进制 + 树内真特征 → lite 透传 exit 1。
+//      ⑨缺二进制 + 树内真特征 → lite 透传 exit 1；⑩别名扫描根（8.3 短名/符号链接）经 realpath 归一不误拒。
 // 用法：node test/check-secrets.test.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -142,6 +142,34 @@ const readStubArgs = (root) => JSON.parse(fs.readFileSync(outPath(root), 'utf8')
   git(['commit', '-qm', 'leak'], f.root);
   const r = run(f.root, [], { GITLEAKS_BIN: path.join(f.root, 'no-such-gitleaks.exe'), STUB_OUT: outPath(f.root) });
   check('⑨ 缺二进制 + 真特征 → 接续 lite 判红透传 exit 1', r.status === 1 && r.stderr.includes('aws-access-key-id'), `exit=${r.status}\n${r.stderr}`);
+  fs.rmSync(f.root, { recursive: true, force: true });
+}
+
+// ⑩ 别名扫描根（Windows 8.3 短名 / POSIX 目录符号链接）→ 顶层校验归一后放行（CI windows TEMP=RUNNER~1 形态）
+{
+  const f = mkfix({ baseline: true, gitRepo: true });
+  let alias = null;
+  let skip = '';
+  if (process.platform === 'win32') {
+    const ps = spawnSync('powershell', ['-NoProfile', '-Command',
+      `(New-Object -ComObject Scripting.FileSystemObject).GetFolder('${f.root}').ShortPath`], { encoding: 'utf8' });
+    const short = String(ps.stdout || '').trim();
+    if (ps.status !== 0 || !short) skip = `PowerShell 取 8.3 短名失败（${ps.stderr || ps.status || ps.error?.code}）`;
+    else if (short.toLowerCase() === f.root.toLowerCase()) skip = `该卷未启用 8.3 短名（ShortPath=${short}）`;
+    else alias = short;
+  } else {
+    alias = `${f.root}-alias`;
+    fs.symlinkSync(f.root, alias, 'dir');
+  }
+  if (!alias) {
+    console.log(`SKIP ⑩ 别名扫描根回归（${skip}）`);
+  } else {
+    const r = run(f.root, [], { CHECK_SECRETS_ROOT: alias, SECRETS_SCAN_LITE: '1' });
+    check('⑩ 别名扫描根 → exit 0 且接续 lite（不误拒「不是 git 顶层」）',
+      r.status === 0 && /执法者=lite/.test(r.stderr), `exit=${r.status} ${r.stderr}`);
+    check('⑩ 别名根下实扫跟踪文件（扫描面非 0，非空扫假绿）', /｜[1-9]\d* 文件｜/.test(r.stdout), `out=${r.stdout} err=${r.stderr}`);
+    if (process.platform !== 'win32') fs.unlinkSync(alias);
+  }
   fs.rmSync(f.root, { recursive: true, force: true });
 }
 
