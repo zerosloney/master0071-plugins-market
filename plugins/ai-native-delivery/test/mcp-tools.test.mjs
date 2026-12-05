@@ -27,6 +27,17 @@ const check = (desc, cond, detail = '') => {
   else { fail++; console.log(`FAIL  ${desc}${detail ? `\n      ${detail}` : ''}`); }
 };
 
+// 同目录判定须经 realpath 归一：夹具根来自 os.tmpdir()（GitHub windows runner 是 8.3 短名
+// C:\Users\RUNNER~1\...），而 MCP 的 requireRoot → resolveProjectRoot 取 git 顶层（长名
+// runneradmin）——同一目录的两种拼写按字符串比恒不等（2026-12-05 CI windows/node22 暴露）。
+const sameDir = (a, b) => {
+  const canon = (p) => {
+    const resolved = path.resolve(p);
+    try { return fs.realpathSync.native(resolved); } catch { return resolved; }
+  };
+  return canon(a) === canon(b);
+};
+
 // ---- stdio 客户端：一次喂入全部请求行，按 id 收回执 ----
 const call = (root, requests) => {
   const input = requests.map((m) => JSON.stringify(m)).join('\n') + '\n';
@@ -756,7 +767,7 @@ fs.writeFileSync(outFile, JSON.stringify({ acked: acked.length }));
     JSON.stringify(dv && dv.findings));
   check('dream_verify → 报告落盘并回传 reportPath',
     dv && typeof dv.reportPath === 'string' && fs.existsSync(dv.reportPath)
-      && path.dirname(path.resolve(dv.reportPath)) === path.resolve(root3, '.agents', 'tmp'),
+      && sameDir(path.dirname(dv.reportPath), path.join(root3, '.agents', 'tmp')),
     JSON.stringify(dv && dv.reportPath));
 
   const dc = jsonOf(insp.get(43));
