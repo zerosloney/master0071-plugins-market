@@ -8,7 +8,7 @@
 
 | 文件 | 来源 | 许可 |
 |------|------|------|
-| `web-tree-sitter.js` / `web-tree-sitter.wasm` | [web-tree-sitter](https://github.com/tree-sitter/tree-sitter) 0.27.2（npm 分发的官方 dist） | MIT — © Max Brunsfeld 等，全文见同目录 `LICENSE-web-tree-sitter` |
+| `web-tree-sitter.mjs`（上游 dist 文件名为 `web-tree-sitter.js`，内容逐字节未改，仅扩展名改为 `.mjs` 以便 Node 18 按 ESM 加载） / `web-tree-sitter.wasm` | [web-tree-sitter](https://github.com/tree-sitter/tree-sitter) 0.27.2（npm 分发的官方 dist） | MIT — © Max Brunsfeld 等，全文见同目录 `LICENSE-web-tree-sitter` |
 | `tree-sitter-{javascript,typescript,tsx,python,java,go,rust,c,cpp}.wasm` | [tree-sitter-wasms](https://www.npmjs.com/package/tree-sitter-wasms) 0.1.13 预编译产物 | 聚合包 Unlicense（公共领域），全文见同目录 `LICENSE-tree-sitter-wasms`；各 grammar 的上游仓库均为 MIT（tree-sitter/tree-sitter-javascript、-typescript、-python、-java、-go、-rust、-c、-cpp，2026-11-18 经 GitHub API 逐一核对） |
 
 ## 使用方式与边界

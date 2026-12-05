@@ -64,6 +64,10 @@ tech-code-refactoring/
 
 ## 版本变更
 
+### 0.2.1
+
+- 修复 Node 18（及 20.19 以下）的 AST 引擎加载：vendored 的 `web-tree-sitter.js` 是 ESM 产物，此前靠 Node 20.19+ / 22.7+ 默认开启的语法探测才能按 ESM 加载；旧版本按 CommonJS 解析报 `Cannot use 'import.meta' outside a module`，`analyze.mjs` 随之静默降级为启发式（报告显示「AST ×0 文件」）。现改名为 `web-tree-sitter.mjs`（内容未改），各版本 Node 均按 ESM 加载。
+
 ### 0.2.0
 
 - code-analyzer 升级多语言 AST 分析：基于随插件分发的 vendored tree-sitter（9 语言：JS/TS/TSX/Python/Java/Go/Rust/C/C++），函数级与文件级精确指标、函数级复杂度热点 top10、依赖图精确提取；启发式层保留为降级路径（vendor 缺失/加载失败自动回退，`--heuristic` 可强制）；vendored 资产来源与许可见 NOTICE.md。

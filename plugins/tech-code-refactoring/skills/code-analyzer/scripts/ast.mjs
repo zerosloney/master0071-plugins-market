@@ -27,7 +27,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // vendor 资产目录（与本文件同目录的 vendor/），wasm 一律从磁盘读取、不改写
 const VENDOR_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'vendor');
-const WEB_TREE_SITTER_JS = path.join(VENDOR_DIR, 'web-tree-sitter.js');
+const WEB_TREE_SITTER_JS = path.join(VENDOR_DIR, 'web-tree-sitter.mjs');
 
 // 大文件防护阈值：超过 1MB 的单文件跳过 AST 解析走纯计数（防 wasm 超时/内存放大）
 export const MAX_SOURCE_BYTES = 1024 * 1024;
