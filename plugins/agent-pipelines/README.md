@@ -159,6 +159,10 @@ node test/regression.mjs
 
 ## 版本变更
 
+**0.1.30**
+
+修复 CI ubuntu 回归（2026-11-14 起）：scope 模式校验单源化后，Windows 形态的绝对路径（`C:/x/**`、`C:\x\**`）在 Linux / macOS 上被 `path.isAbsolute` 判为相对路径而放行，对仓库相对的变更清单永不匹配——`forbidden` 规则因此静默失效，闸门复算对 `hard: ["C:/abs/**"]` 判 DONE。现于 `scope-core.rootRelativePattern` 统一拒绝，Windows 上行为不变；回归锁 +2（CLI 层跨平台绝对路径拒绝）。
+
 **0.1.29**
 
 面板评审专属首跑收口（pr-0cd027b-ea55f351 对 0.1.27 单提交：7 镜头 24 原始 → 簇聚 18 候选（3 组三镜头同点各并一）→ 3 验证者 54 票 17 confirm + 1 两票 confirm → 18 条全修）：**安全两 Important（均 pre-existing 实证）**——①gate scope 复算对执行者可写的 scope 规则加防御性校验：全覆盖模式（`**`/`**/*`/`*`）fail-closed 拒 DONE（回归锁：hard=**+越界文件在场 → 拒），信任边界如实声明（README/注释）；②promise 边车标记 reason 改标「未鉴别来源」、README「来源可鉴别」宣称修正为如实边界（同 shell 无鉴别通道）+回归锁。**其余**：③盘符相对 scope 模式（C:foo/**）CLI 即拒 + recheckScope 复用 rootRelativePattern 单源（消「CLI 接受/gate 拒绝」双消费方矛盾，仓库根内绝对路径归一化后同宽）④陈旧锁接管双读确认（+25ms 抖动复读，窗口再收窄；彻底闭合需 OS 级锁——已知限制如实声明）⑤坏行 stderr 计数按文件去重⑥eventsFile/promiseFile 派生三份内联归一（render/serve 复用单源）⑦max_failures 默认单源 pipelines.mjs（equivalence/contract 锚随之）⑧serve 前缀两处补漏⑨孤儿导出三处转内部⑩README 能力表补 promise⑪render 非对象行容错回归锁⑫M3 竞态测试锁等待环境变量化（慢 CI 余量）。测试 553→565：五套 133/161/83/121/60 全绿。

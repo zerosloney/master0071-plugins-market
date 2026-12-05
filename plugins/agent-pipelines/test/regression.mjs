@@ -706,6 +706,12 @@ console.log("\n== 2026-11-01：gate 复算体与 scope.mjs 同口径（第二轮
     const r = run("scope.mjs", ["--hard", "C:leak/**", "--base", "HEAD", "--json"], undefined, rp.repo);
     check("C-013 盘符相对模式 CLI 拒绝（exit 非 0 且指明 drive-relative）", r.status !== 0 && /drive-relative/.test(String(r.stderr)), `status=${r.status} err=${String(r.stderr).slice(0, 160)}`);
   }
+  // 2026-12-05 CI ubuntu 回归锁：Windows 形态的绝对路径须在所有平台被拒。2026-11-14 单源化后 POSIX 上被放行，
+  // gate 对 hard=["C:/abs/**"] 判 DONE（见 scope-core.rootRelativePattern）。
+  for (const bad of ["C:/abs/**", "C:\\abs\\**"]) {
+    const r = run("scope.mjs", ["--hard", bad, "--base", "HEAD", "--json"], undefined, rp.repo);
+    check(`跨平台绝对路径拒绝：${bad}（CLI exit 非 0 且指明须仓库根相对或越出仓库根）`, r.status !== 0 && /repo-root-relative|outside the repository root/.test(String(r.stderr)), `status=${r.status} err=${String(r.stderr).slice(0, 160)}`);
+  }
   // C-006：仓库根内绝对路径 hard 规则——gate 复算与 CLI 同判（归一化后不再 unknown 拦 DONE）。
   {
     const absState = rState();
