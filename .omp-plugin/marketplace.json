@@ -76,7 +76,7 @@
     {
       "name": "tech-code-refactoring",
       "source": "./plugins/tech-code-refactoring",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "技术债六步重构工作流技能包：code-analyzer 多语言 AST 量化摸底（9 语言函数级复杂度/依赖/循环依赖/DDD 启发式结构报告 + 模型人工研判）→ agent-git-oracle Git 历史侦债（变更热点×复杂度交叉定位债区）→ uncle-bob SOLID 整洁评审（P0-P2 findings）→ code-refactoring 安全重构手法（先测后重、小步原子、行为不变判据）→ system-architect 目标架构对齐（模块化判据 + ADR + ARCHITECTURE.md）→ simplify 行为不变减法收尾（删死代码/缩嵌套/收窄公共面），refactoring-workflow 作路由编排与出圈保护。量化脚本零安装即用（Node ≥ 18，AST 引擎 vendored tree-sitter 随插件分发，来源与许可见插件 NOTICE.md），单文件小任务走轻道；skill 与脚本全原创。",
       "category": "productivity",
       "keywords": [
