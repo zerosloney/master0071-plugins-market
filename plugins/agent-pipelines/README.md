@@ -159,6 +159,10 @@ node test/regression.mjs
 
 ## 版本变更
 
+**0.1.31**
+
+修复 CI ubuntu/node22 暴露的深链输出截断：`graph --json` 对 2 万节点链输出 ~169KB，超过 POSIX 管道缓冲（64KB），`console.log` 后同步 `process.exit` 会丢掉未刷完的异步残余（libuv 对管道只尽力同步写一段），消费方拿到被截断的 JSON——退出码 0 但不可解析。改用 `process.exitCode` 走自然退出，事件循环把 stdout 刷完再退，退出码语义不变（环图仍 exit 1，本机端到端实测 169,076B 全量可解析）；深链 CLI 测试的失败详情补 stdout 长度/解析错误/序长，便于定位同类问题。
+
 **0.1.30**
 
 修复 CI ubuntu 回归（2026-11-14 起）：scope 模式校验单源化后，Windows 形态的绝对路径（`C:/x/**`、`C:\x\**`）在 Linux / macOS 上被 `path.isAbsolute` 判为相对路径而放行，对仓库相对的变更清单永不匹配——`forbidden` 规则因此静默失效，闸门复算对 `hard: ["C:/abs/**"]` 判 DONE。现于 `scope-core.rootRelativePattern` 统一拒绝，Windows 上行为不变；回归锁 +2（CLI 层跨平台绝对路径拒绝）。
