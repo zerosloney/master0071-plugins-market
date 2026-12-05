@@ -1,7 +1,7 @@
 # 全仓库测试门禁：
 #   1. 版本位一致性（scripts/release.mjs --check：7 插件 × 各 7-8 处版本位）
 #   2. 垫片一致性 + skill 名唯一性 + CI 引用「已入库」对账（scripts/manifest-lint.mjs，含其反证自测）
-#   3. 七个插件的全部 node 测试套件（零依赖，Node ≥ 18 即可跑；逐条在下方各插件步骤里列明）
+#   3. 七个插件的全部 node 测试套件（零依赖，Node ≥ 18 即可跑；逐条在下方各插件步骤里列明）；唯一例外是 ai-native-delivery 依赖内核的那一步：需全局 agentic-flow-kit 与 Node ≥ 22.12，只在 node 22 档装 kit（钉版本、禁安装脚本）后跑
 # pstack extras 的 bun 测试套件不进 CI：仅上游 POSIX 验证，Windows 下有平台性失败
 #（见 plugins/pstack/extras/README.md），待其适配后再纳入。
 # ai-native-delivery 的提示面 eval 套件（test/eval.mjs）不进 CI：真实调用模型（claude -p）
@@ -83,13 +83,16 @@ jobs:
       # ai-native-delivery 常驻面棘轮：sections/hard 只减不增、bytes 上限，超限即红
       - name: ai-native-delivery ratchet
         run: node plugins/ai-native-delivery/scripts/rule-budget.mjs --all
-      - name: ai-native-delivery tests
+      # ai-native-delivery 的测试按「是否依赖全局 kit 内核」拆两步（2026-12-05）：0.4.0 起安装引擎 / verify /
+      # doctor 的机件单源在全局 agentic-flow-kit，kernel 经 require(ESM) 加载、需 Node ≥ 22.12（见该插件
+      # README「安装」）。19 个测试文件的夹具经安装引擎搭建，属依赖内核面；其余不依赖。免内核面全矩阵跑，
+      # 依赖内核面只在 node 22 档装 kit 后跑。kit 钉死版本并禁用安装脚本（延续本文件的零凭据纪律）。
+      - name: ai-native-delivery tests (kernel-free)
         run: |
           cd plugins/ai-native-delivery
           # 宿主垫片单源漂移门：垫片手改而未重生成即红（生成器 scripts/gen-host-manifests.mjs）
           node scripts/gen-host-manifests.mjs --check
           node test/smoke.mjs
-          node test/check-loop.test.mjs
           node test/check-loop-rev.test.mjs
           node test/check-loop-rev-hook.test.mjs
           node test/check-loop-rev-ledger.test.mjs
@@ -97,7 +100,6 @@ jobs:
           node test/check-loop-rev-tree.test.mjs
           node test/check-loop-rev-semantics.test.mjs
           node test/warn-format.test.mjs
-          node test/warn-fold-plugin.test.mjs
           node test/judgment-ledger.test.mjs
           node test/fill-intent.test.mjs
           node test/fill-spec.test.mjs
@@ -122,7 +124,6 @@ jobs:
           node test/gen-effective-policy.test.mjs
           node test/check-lane-surface.test.mjs
           node test/agg-judgments.test.mjs
-          node test/check-regression-consistency.test.mjs
           node test/check-bands.test.mjs
           node test/check-script-coverage.test.mjs
           node test/confirm-doc.test.mjs
@@ -140,33 +141,19 @@ jobs:
           node test/policy.test.mjs
           node test/rule-budget.test.mjs
           node test/workflow-enums.test.mjs
-          node test/verify.test.mjs
-          node test/verify-scope.test.mjs
-          node test/verify-engine-gates.test.mjs
           node test/kb-search.test.mjs
           node test/dream-run.test.mjs
           node test/dream-verify.test.mjs
           node test/rewrite-file.test.mjs
           node test/append-compensation.test.mjs
           node test/gen-verify-evidence.test.mjs
-          node test/contract-commands.mjs
           node test/check-scripts-syntax.test.mjs
           node test/workflows-check.test.mjs
-          node test/check-local-gates.test.mjs
-          node test/check-local-gate-config.test.mjs
-          node test/gen-engine-map.test.mjs
           node test/gen-workflow-metrics.test.mjs
           node test/grade.test.mjs
           node test/hook.test.mjs
-          node test/pre-write-guard.test.mjs
           node test/check-hook-wiring.test.mjs
-          node test/init.test.mjs
-          # 安装引擎重构（0.1.19）：两段式装户层 + 宿主垫片生成器 + 安装健康自检
-          node test/install.test.mjs
           node test/gen-host-manifests.test.mjs
-          node test/doctor.test.mjs
-          node test/mcp-tools.test.mjs
-          node test/dev-tour-model.test.mjs
           node test/pr-review.test.mjs
           node test/pr-body.test.mjs
           node test/board-server.test.mjs
@@ -178,12 +165,36 @@ jobs:
           node skills/verify-ui/scripts/gen-verify-feature.test.mjs
           node skills/decision-log/scripts/decision-log.test.mjs
           node test/auto-tour.test.mjs
-          node test/install-upgrade.test.mjs
           node test/loop-runner.test.mjs
           node test/model-call.test.mjs
           node test/session-context.test.mjs
           node test/task-scope-gate.test.mjs
           node test/usage-collect.test.mjs
           node test/workbench-model.test.mjs
+      - name: Install agentic-flow-kit (ai-native-delivery kernel tests)
+        if: matrix.node == 22
+        run: npm install -g agentic-flow-kit@2.14.3 --ignore-scripts
+      - name: 'ai-native-delivery tests (kernel: install engine / verify / doctor)'
+        if: matrix.node == 22
+        run: |
+          cd plugins/ai-native-delivery
+          node test/check-loop.test.mjs
+          node test/warn-fold-plugin.test.mjs
+          node test/check-regression-consistency.test.mjs
+          node test/verify.test.mjs
+          node test/verify-scope.test.mjs
+          node test/verify-engine-gates.test.mjs
+          node test/contract-commands.mjs
+          node test/check-local-gates.test.mjs
+          node test/check-local-gate-config.test.mjs
+          node test/gen-engine-map.test.mjs
+          node test/pre-write-guard.test.mjs
+          node test/init.test.mjs
+          # 安装引擎重构（0.1.19）：两段式装户层 + 宿主垫片生成器 + 安装健康自检
+          node test/install.test.mjs
+          node test/doctor.test.mjs
+          node test/mcp-tools.test.mjs
+          node test/dev-tour-model.test.mjs
+          node test/install-upgrade.test.mjs
           node test/acceptance.mjs
           node test/e2e-fixture.mjs
