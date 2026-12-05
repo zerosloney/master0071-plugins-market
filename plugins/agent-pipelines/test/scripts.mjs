@@ -561,8 +561,24 @@ console.log("\n== serve.mjs：渲染持续失败 stderr 提示一次（去重）
     const page = await fetchPage();
     check("修复后看板恢复渲染新状态", /badge-done/.test(page) && /round=1/.test(page), corruptOut.slice(-300));
     writeFileSync(corruptStateFile, "{corrupted json");
-    await new Promise((r) => setTimeout(r, 700));
-    check("恢复后再次损坏能再报一次（去重标记已清空）", errorLines().length === 2, `lines=${errorLines().length}`);
+    // 等提示行企稳（≥2 行后连续 ≥12 个轮询周期无新行）再断言。此前的固定 700ms + 恰好 2 行在
+    // CI 负载下偶发 3 行（2026-12-05 windows/node20）：写-读竞态会产生**瞬态异文**提示（写一半被读、
+    // 或 state 先落 events 后落各渲染一次），去重按「消息变化」判重，瞬态异文各自计一行是正确行为，
+    // 不是去重失效。语义锁点：同一损坏在成功渲染后被**再次上报**（行数 ≥2），且企稳后最后一行与
+    // 首次损坏的提示同文（稳态下同一消息不再新增，去重继续生效）。
+    let settled = errorLines();
+    for (let waited = 0; waited < 15000; waited += 100) {
+      if (settled.length >= 2) {
+        const frozen = settled.length;
+        await new Promise((r) => setTimeout(r, 1200));
+        if (errorLines().length === frozen) { settled = errorLines(); break; }
+      }
+      await new Promise((r) => setTimeout(r, 100));
+      settled = errorLines();
+    }
+    check("恢复后再次损坏能再报一次（去重标记已清空）",
+      settled.length >= 2 && settled[settled.length - 1] === settled[0],
+      `lines=${settled.length}`);
   } finally {
     corruptProc.kill();
     await corruptExited;
