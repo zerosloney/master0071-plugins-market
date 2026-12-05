@@ -1,6 +1,6 @@
 # pstack
 
-poteto（Lauren Tan）风格的 agent 工作流栈，按 **Agent Plugins 1.0.0** 标准打包。67 个 skill + 4 个基础子智能体（`agents/`：2 个 poteto 基础档 + 2 个 thermos 审计档）+ 1 条会话启动 hook。Qwen Code 由 `scripts/build-qwen-extension.mjs` 生成自包含原生包（`dist/qwen-pstack`）：共享 67 个 skill，注册同一组 4 个子智能体与 Qwen 专属 SessionStart hook。**不能直接装 `plugins/pstack`**：Qwen 会先认 Agent Plugins 的 `plugin.json`，只加载 skill、忽略 agents/hooks。
+poteto（Lauren Tan）风格的 agent 工作流栈，按 **Agent Plugins 1.0.0** 标准打包。68 个 skill + 4 个基础子智能体（`agents/`：2 个 poteto 基础档 + 2 个 thermos 审计档）+ 1 条会话启动 hook。Qwen Code 由 `scripts/build-qwen-extension.mjs` 生成自包含原生包（`dist/qwen-pstack`）：共享 68 个 skill，注册同一组 4 个子智能体与 Qwen 专属 SessionStart hook。**不能直接装 `plugins/pstack`**：Qwen 会先认 Agent Plugins 的 `plugin.json`，只加载 skill、忽略 agents/hooks。
 
 一句话概括上游的自述：**"if you want to go fast, go deep first"** —— 先深挖，再快跑；少写代码，但写得更硬。
 
@@ -21,7 +21,7 @@ poteto（Lauren Tan）风格的 agent 工作流栈，按 **Agent Plugins 1.0.0**
 |------|------|------|
 | 路由 / 元 | 4 | `poteto-mode`、`poteto-help`、`setup-pstack`、`correct` |
 | 设计 | 4 | `architect`（设计起草）、`arena`（方案竞速）、`blast-radius`（改动影响面）、`reframe`（术语与描述重写） |
-| 审查 | 6 | `interrogate`（对抗式审 diff）、`thermos` / `thermo-nuclear-review` / `thermo-nuclear-code-quality-review`、`no-comments`（去掉噪音评论）、`figure-it-out` |
+| 审查 | 7 | `interrogate`（对抗式审 diff）、`thermos` / `thermo-nuclear-review` / `thermo-nuclear-code-quality-review`、`no-comments`（去掉噪音评论）、`figure-it-out`、`no-prose`（审计并削减 agent 文档） |
 | 写作 | 4 | `unslop`、`deslop`、`technical-writing`、`in-your-own-words` |
 | 工程纪律 | 5 | `tdd`、`how`、`why`、`sharpen`、`benchmark-checklist` |
 | PR / CI / 协作 | 9 | `make-pr-easy-to-review`、`fix-ci`、`fix-merge-conflicts`、`get-pr-comments`、`what-did-i-get-done`、`babysit`、`ketchup`、`ketchup-video`、`bro` |
@@ -30,7 +30,7 @@ poteto（Lauren Tan）风格的 agent 工作流栈，按 **Agent Plugins 1.0.0**
 | 其他 | 4 | `automate-me`、`reflect`、`show-me-your-work`、`typescript-best-practices` |
 | 原则 | 24 | `principle-laziness-protocol`、`principle-subtract-before-you-add`、`principle-model-the-domain`、`principle-type-system-discipline` 等 |
 
-43 + 24 = 67。分组按 skill 目录名归类，具体触发条件以各 `SKILL.md` 的 `description` 为准（宿主据此决定是否自动调用）。
+44 + 24 = 68。分组按 skill 目录名归类，具体触发条件以各 `SKILL.md` 的 `description` 为准（宿主据此决定是否自动调用）。
 
 ## 原则层
 
@@ -42,7 +42,7 @@ poteto（Lauren Tan）风格的 agent 工作流栈，按 **Agent Plugins 1.0.0**
 |------|------|
 | `skills/`（Agent Plugins 1.0.0 标准） | 所有兼容客户端按固定位置发现，无需清单声明 |
 | `.omp-plugin/plugin.json` | **Oh My Pi 兼容垫片**：声明 `skills` 与 `agents`；也是根 `.omp-plugin/marketplace.json` 里的市场条目，omp 侧 `pstack@master0071-plugins` 已可安装（dry-run 通过）。omp 不加载 `hooks/`，所以没有会话启动自动路由 |
-| `.codex-plugin/plugin.json` | **Codex 兼容垫片**：声明 `skills` 与 `SessionStart` hook，Codex 直接发现 `skills/` 下全部 67 个 skill，无需 prompts 垫片 |
+| `.codex-plugin/plugin.json` | **Codex 兼容垫片**：声明 `skills` 与 `SessionStart` hook，Codex 直接发现 `skills/` 下全部 68 个 skill，无需 prompts 垫片 |
 | `.zcode-plugin/plugin.json` | **ZCode 兼容垫片**：声明 `skills` 与 `agents`；不含 `hooks` 字段——ZCode 按约定路径直接注册 `hooks/hooks.json`（实测面板与日志证实，见下） |
 | `qwen/agents/`、`QWEN.md`、`hooks/hooks.qwen.json`、`scripts/build-qwen-extension.mjs` | **Qwen Code 适配源 + 生成器**：生成器把共享 `skills/`、Qwen 专属 4 个基础子智能体、Qwen hook 注册与 `QWEN.md` 组装成 `dist/qwen-pstack`（自包含、无根 `plugin.json`）。不提供根 `qwen-extension.json`——它会被 Agent Plugins 的 `plugin.json` 抢先，导致 Qwen 只加载 skill |
 | `agents/` | **客户端约定**；Claude / ZCode / Qwen 生成包都注册 4 个上游基础子智能体（`poteto-agent`、`comment-sicko`、两个 thermo 审计子代理），本移植不新增面板席位、模型钉定或力度变体。ZCode 的 `Agent` 调用无 per-call 模型与力度参数，各角色统一跑 `poteto-agent`，模型与档位跟随会话；Qwen 的 `agent` 调用可逐次传 model grade，多模型面板用同一 `poteto-agent` 配不同 grade |
@@ -93,7 +93,7 @@ bun 专属 vendored TypeScript（`watch-pr`、`orch` 及其 `bootstrap.ts` / `pa
 
 ## 与上游的差异
 
-移植自 [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude) `plugins/pstack/`（版本 `0.9.86`，提交 `1dba27e`），并在此基础上合入了 [cursor/plugins/pstack](https://github.com/cursor/plugins/tree/main/pstack) v0.15.26–v0.15.28、v0.15.28→v0.15.36 及 v0.15.36→v0.15.48 的 skill 级变更（基线为 fork 同步自的 v0.15.25；ketchup-video 与 reframe 已纳入；statechart 与 benny 自动化未纳入——statechart 依赖 TLC(Java)/Docker/Python/bun 的重型模型检查栈，ZCode 无对应运行支撑；orchestrate 的 agentic 化按上游落地，删除 playbook 与 check-plan 脚本，长周期项目改在收到 `/poteto-mode` 的会话里作为一次长自主运行推进；orch 保留本地 Windows 加固版）。skill 的 frontmatter 按 Agent Skills 规范统一改写（剥除 Cursor / Claude 专有键 `user-invocable`、`paths`，只保留 `name` / `description` / `license` / `compatibility`）；正文里写死的 Claude 路径改为宿主中立表述，各宿主的具体值见 `skills/poteto-mode/references/<host>-tools.md` 的路径对照表。正文的 Claude Code 工具名与模型名保留为参考平台口径，各宿主通过自己的映射文件翻译；新合入的上游变更沿用同一套适配约定（剥除 Cursor 专有 frontmatter、Claude Code 工具名与模型口径、技能间相对链接）。0.1.5 起把 bun 专属 vendored 脚本从 `skills/poteto-mode/scripts/` 迁到 `extras/poteto-mode-scripts/`（无 bun 的宿主跑不了它们，playbook 与映射文档已同步改路径）。
+移植自 [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude) `plugins/pstack/`（版本 `0.9.86`，提交 `1dba27e`），并在此基础上合入了 [cursor/plugins/pstack](https://github.com/cursor/plugins/tree/main/pstack) v0.15.26–v0.15.28、v0.15.28→v0.15.36、v0.15.36→v0.15.48 及 v0.15.48→v0.15.51 的 skill 级变更（基线为 fork 同步自的 v0.15.25；ketchup-video、reframe 与 no-prose 已纳入；statechart 与 benny 自动化未纳入——statechart 依赖 TLC(Java)/Docker/Python/bun 的重型模型检查栈，ZCode 无对应运行支撑；orchestrate 的 agentic 化按上游落地，删除 playbook 与 check-plan 脚本，长周期项目改在收到 `/poteto-mode` 的会话里作为一次长自主运行推进；orch 保留本地 Windows 加固版）。skill 的 frontmatter 按 Agent Skills 规范统一改写（剥除 Cursor / Claude 专有键 `user-invocable`、`paths`，只保留 `name` / `description` / `license` / `compatibility`）；正文里写死的 Claude 路径改为宿主中立表述，各宿主的具体值见 `skills/poteto-mode/references/<host>-tools.md` 的路径对照表。正文的 Claude Code 工具名与模型名保留为参考平台口径，各宿主通过自己的映射文件翻译；新合入的上游变更沿用同一套适配约定（剥除 Cursor 专有 frontmatter、Claude Code 工具名与模型口径、技能间相对链接）。0.1.5 起把 bun 专属 vendored 脚本从 `skills/poteto-mode/scripts/` 迁到 `extras/poteto-mode-scripts/`（无 bun 的宿主跑不了它们，playbook 与映射文档已同步改路径）。
 
 **剔除项**（上游有、本移植不随附）：
 
@@ -112,7 +112,7 @@ bun 专属 vendored TypeScript（`watch-pr`、`orch` 及其 `bootstrap.ts` / `pa
 
 ## 升级上游
 
-本插件版本号只表示本仓库的移植包版本（当前版本见 [`plugin.json`](plugin.json)，`release.mjs --check` 保证四份清单一致），与上游版本解耦。上游变更以 [cursor/plugins/pstack](https://github.com/cursor/plugins/tree/main/pstack) 为准（fork 的最后一次同步停在 v0.15.25，本移植已逐版追平到 v0.15.48；之后的提交需直接从原仓取）：
+本插件版本号只表示本仓库的移植包版本（当前版本见 [`plugin.json`](plugin.json)，`release.mjs --check` 保证四份清单一致），与上游版本解耦。上游变更以 [cursor/plugins/pstack](https://github.com/cursor/plugins/tree/main/pstack) 为准（fork 的最后一次同步停在 v0.15.25，本移植已逐版追平到 v0.15.51；之后的提交需直接从原仓取）：
 
 ```bash
 gh api "repos/cursor/plugins/compare/<上次同步提交>...HEAD" --jq '.files[] | select(.filename | test("^pstack/skills/")) | .filename'
@@ -128,9 +128,17 @@ node scripts/release.mjs pstack <新版本>
 
 ## 版本变更
 
+**0.1.29**
+
+追平上游 v0.15.48→v0.15.51（skill 级，共 68 个 skill）：
+
+- **合入 `no-prose`**（上游 #1422）：审计面向 agent 的非结构化文档（`AGENTS.md`、规则、skill、架构与 spec 文档），把可强制执行的要求换成代码 / 类型 / lint / 测试，删掉复述代码的散文，余下文本用盲测消融决定去留；`poteto-help` 索引表与「相近技能」各加一行，`recipes.md` 加 `/no-prose` 与 `/reframe` 两条配方。
+- **Eval playbook 改写**（上游 #1422）：新增预注册、对照组、否定控制任务、多次试验与 intention-to-treat 等实验控制；保留本移植的两处适配（不写死调度型 agent 的模型名、transcript 路径用宿主中立表述）。
+- **statechart 仍未纳入**：上游 #1366（v0.15.49，Lean 4 证明编译）与 #1389（v0.15.50，文案收紧）整份落在 `statechart`，沿用「与上游的差异」剔除表里的决定；`docs/guide` 的两处文案随指南剔除决定不适用。
+
 **0.1.28**
 
-追平上游 v0.15.36→v0.15.48（skill 级，共 67 个 skill）：
+追平上游 v0.15.36→v0.15.48（skill 级，当时 skill 总数 67）：
 
 - **合入 `reframe`**（上游 #1324/#1326）：教用户所在领域的专家术语与邻近领域的借词，逐个打开并核验引用来源后重写其描述；`poteto-help` 索引表同步加行。
 - **why / how / reflect / architect 单文件化**（上游 #1236/#1249）：四者改为上游单文件版，删除各自 `references/`，不再有 explorer / synthesizer 等子角色；`poteto-mode` 同步 9 角色模型路由与面板三席。
