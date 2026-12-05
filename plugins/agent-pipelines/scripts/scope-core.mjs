@@ -95,6 +95,12 @@ export function rootRelativePattern(pattern, root) {
     if (normalized.split("/").includes("..")) {
       throw new Error(`scope pattern "${pattern}" escapes the repository root; scope rules are repository-root relative`);
     }
+    // CI ubuntu 回归锁（2026-12-05）：Windows 形态的绝对路径（C:/x/**、C:\x\**、\\srv\share\x）在 POSIX 上
+    // path.isAbsolute 判 false——2026-11-14 单源化后在此被当成相对模式放行，对仓库相对清单永不匹配
+    //（forbidden 即静默 fail-open）。Windows 上走不到这一条（上面的 isAbsolute 已判真），口径不变。
+    if (path.win32.isAbsolute(pattern)) {
+      throw new Error(`scope pattern must be repo-root-relative (Windows absolute path form rejected): ${pattern}`);
+    }
     return normalized;
   }
   const rel = path.relative(root, path.resolve(pattern)).replace(/\\/g, "/");
