@@ -138,13 +138,25 @@ const scanText = (file, text, baselineFiles, hits) => {
   }
 };
 
+// 比较用路径归一（与 mcp/core.mjs canonicalPath 同口径）：解符号链接、消除 Windows 8.3 短名/长名差异
+// （GitHub windows runner 的 TEMP 是 C:\Users\RUNNER~1\... 短名，git rev-parse 返回长名——按字符串比恒不等误拒）；
+// 取不到真实路径时退回 resolve（路径不存在不是错误），剥掉 realpath 的 \\?\ 前缀。
+const canonicalPath = (p) => {
+  const resolved = path.resolve(p);
+  try {
+    return fs.realpathSync.native(resolved).replace(/^\\\\\?\\/, '');
+  } catch {
+    return resolved;
+  }
+};
+
 const scanWorkingTree = (root, baselineFiles) => {
   // 根必须就是 git 顶层：扫描根指到子目录时 git 会回上层仓库，路径全 stat 失败 →
   // scanned=0 的假绿。此处 fail-loud（下面对 scanned=0 也再兜一层）。
   const top = spawnGit(['rev-parse', '--show-toplevel'], root);
   if (top.error || top.status !== 0) throw new Error(`git rev-parse --show-toplevel 失败（${root} 不是 git 工作区？）：${top.stderr || top.status || top.error?.code}`);
   const topPath = path.resolve(String(top.stdout || '').trim());
-  if (topPath !== path.resolve(root)) throw new Error(`扫描根 ${root} 不是 git 顶层（顶层为 ${topPath}）——拒跑，避免扫空目录假绿`);
+  if (canonicalPath(topPath) !== canonicalPath(root)) throw new Error(`扫描根 ${root} 不是 git 顶层（顶层为 ${topPath}）——拒跑，避免扫空目录假绿`);
   const r = spawnGit(['ls-files', '-z'], root);
   if (r.status !== 0) throw new Error(`git ls-files 失败：${r.stderr || r.status}`);
   const files = String(r.stdout || '').split('\0').map((s) => s.replace(/\\/g, '/')).filter(Boolean);

@@ -165,13 +165,23 @@ const waitReady = async (port, ms = 6000) => {
   const outside = await req(PORT, '/api/tour?file=' + encodeURIComponent('workflow/secret.md'));
   check('⑧ 路径穿越与白名单外路径均 400', trav.status === 400 && outside.status === 400, `trav=${trav.status} outside=${outside.status}`);
 
-  // ⑨ SSE：workflow 变更 → changed 事件
+  // ⑨ SSE：递归监听可用 → workflow 变更推 changed；不可用（如 Linux + Node 18）→ 连上即收 watchdead
+  const probeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'board-watch-probe-'));
+  let recursiveOk = true;
+  try {
+    fs.watch(probeDir, { recursive: true }, () => {}).close();
+  } catch {
+    recursiveOk = false;
+  } finally {
+    fs.rmSync(probeDir, { recursive: true, force: true });
+  }
+  const wantEvent = recursiveOk ? 'event: changed' : 'event: watchdead';
   const sse = await new Promise((resolve) => {
     let got = '';
     const r = http.get({ host: '127.0.0.1', port: PORT, path: '/api/events', timeout: 6000 }, (res) => {
       res.on('data', (c) => {
         got += c;
-        if (got.includes('event: changed')) { r.destroy(); resolve(got); }
+        if (got.includes(wantEvent)) { r.destroy(); resolve(got); }
       });
       res.on('end', () => resolve(got));
       setTimeout(() => { try { r.destroy(); } catch { /* 无所谓 */ } resolve(got); }, 4000);
@@ -179,7 +189,10 @@ const waitReady = async (port, ms = 6000) => {
     r.on('error', () => resolve(got));
     setTimeout(() => { try { fs.appendFileSync(path.join(root, 'workflow', 'plans', '2026-11-13-new.md'), '---\n状态: draft\n---\n# 新档\n'); } catch { /* 无所谓 */ } }, 400);
   });
-  check('⑨ SSE 变更推送 changed 事件', /event: changed/.test(sse), sse.slice(0, 160));
+  check(
+    `⑨ SSE 变更推送（recursive ${recursiveOk ? '可用 → changed' : '不可用 → watchdead'}）`,
+    sse.includes(wantEvent),
+    sse.slice(0, 160));
 
   srv.kill();
   await new Promise((r) => setTimeout(r, 300));
