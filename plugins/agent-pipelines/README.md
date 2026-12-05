@@ -161,7 +161,7 @@ node test/regression.mjs
 
 **0.1.31**
 
-修复 CI ubuntu/node22 暴露的深链输出截断：`graph --json` 对 2 万节点链输出 ~169KB，超过 POSIX 管道缓冲（64KB），`console.log` 后同步 `process.exit` 会丢掉未刷完的异步残余（libuv 对管道只尽力同步写一段），消费方拿到被截断的 JSON——退出码 0 但不可解析。改用 `process.exitCode` 走自然退出，事件循环把 stdout 刷完再退，退出码语义不变（环图仍 exit 1，本机端到端实测 169,076B 全量可解析）；深链 CLI 测试的失败详情补 stdout 长度/解析错误/序长，便于定位同类问题。
+修复 CI ubuntu/node22 暴露的深链输出截断：`graph --json` 对 2 万节点链输出 ~169KB，超过 POSIX 管道缓冲（64KB），`console.log` 后同步 `process.exit` 会丢掉未刷完的异步残余（libuv 对管道只尽力同步写一段），消费方拿到被截断的 JSON——退出码 0 但不可解析。改用 `process.exitCode` 走自然退出，事件循环把 stdout 刷完再退，退出码语义不变（环图仍 exit 1，本机端到端实测 169,076B 全量可解析）；深链 CLI 测试的失败详情补 stdout 长度/解析错误/序长，便于定位同类问题。另收测试面一处：serve 去重测试「恢复后再次损坏」改企稳等待——CI 负载下写-读竞态产生瞬态异文提示（写一半被读 / state 先落 events 后落各渲染一次），按「消息变化」判重各自计一行是去重的正确行为，断言改「行数 ≥2 且企稳后末行与首行同文」，不再被瞬态绊倒（windows/node20 暴露）。
 
 **0.1.30**
 
